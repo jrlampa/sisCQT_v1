@@ -17,6 +17,7 @@
     "gcp-build": "npm run build",
     "db:push": "npx prisma db push",
     "db:push:desktop": "prisma db push --schema prisma/schema.desktop.prisma",
+    "db:init:desktop": "tsx scripts/initDesktopDb.ts",
     "migrate:deploy": "prisma migrate deploy",
     "prisma:validate": "prisma validate",
     "prisma:validate:desktop": "prisma validate --schema prisma/schema.desktop.prisma",
