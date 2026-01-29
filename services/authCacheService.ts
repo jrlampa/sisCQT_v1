@@ -20,7 +20,7 @@ class AuthCacheService {
   private isDesktop: boolean;
 
   constructor() {
-    this.isDesktop = typeof window !== 'undefined' && window.sisCQT?.isDesktop === true;
+    this.isDesktop = typeof window !== 'undefined' && (window as any).sisCQT?.isDesktop === true;
   }
 
   /**

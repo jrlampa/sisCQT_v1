@@ -1,6 +1,6 @@
 import { Project, EngineResult, User, NetworkNode, MonteCarloResult } from '../types.ts';
+import { API_BASE_URL, IS_DESKTOP } from '../constants.ts';
 
-const API_BASE = '/api';
 const TOKEN_KEY = 'sisqat_auth_token';
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -44,6 +44,8 @@ export class ApiService {
     };
 
     if (token) headers['Authorization'] = `Bearer ${token}`;
+    // Em desktop, se não tiver token, envia token de fallback para usuário local
+    else if (IS_DESKTOP) headers['Authorization'] = 'Bearer desktop-local-user';
 
     const controller = new AbortController();
     const timeoutMs = typeof (options as any)?.timeoutMs === 'number' ? (options as any).timeoutMs : DEFAULT_TIMEOUT_MS;
@@ -55,17 +57,19 @@ export class ApiService {
     }
 
     try {
-      const response = await fetch(`${API_BASE}${path}`, { ...options, headers, signal: controller.signal });
-      
+      const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers, signal: controller.signal });
+
       if (response.status === 401) {
-        if (!window.location.pathname.includes('/login')) {
-            localStorage.removeItem(TOKEN_KEY);
-            this.notifyAuthChanged();
-            window.location.href = '/login';
+        // Em desktop, evitamos redirecionar para login forçado se a API recusar (o que não deve acontecer com local user)
+        // Mas se acontecer, mantemos na tela atual para evitar loop
+        if (!IS_DESKTOP && !window.location.pathname.includes('/login')) {
+          localStorage.removeItem(TOKEN_KEY);
+          this.notifyAuthChanged();
+          window.location.href = '/login';
         }
         throw new ApiError("Sessão expirada", 401);
       }
-      
+
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({} as any));
         throw new ApiError(
@@ -78,7 +82,7 @@ export class ApiService {
       if (response.status === 204) {
         return Promise.resolve({} as T);
       }
-      
+
       return response.json();
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {

@@ -38,8 +38,16 @@ export const DMDI_TABLES: Record<string, any[]> = {
   ]
 };
 
+
 export const PROFILES = {
   "Urbano Padrão": { cqtMax: 5.0, loadMax: 100 },
   "Rural": { cqtMax: 10.0, loadMax: 100 },
   "Massivos": { cqtMax: 6.0, loadMax: 120 },
 };
+
+// Detecção de ambiente Desktop
+export const IS_DESKTOP = typeof window !== 'undefined' && window.sisCQT?.isDesktop === true;
+
+// URL da API base (dinâmica para desktop)
+export const API_BASE_URL = IS_DESKTOP ? 'http://127.0.0.1:8080/api' : '/api';
+
